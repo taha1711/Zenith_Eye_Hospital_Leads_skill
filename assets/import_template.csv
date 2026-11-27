@@ -1,0 +1,3 @@
+﻿Name,Type,Phone,Phone 2,Website,Address,Latitude,Longitude,Map link,Notes,Doctor name,Doctor qualification,Doctor specialty,Doctor phone,Doctor number type,Doctor timings
+Example Eye Clinic,Eye clinic,+92 51 1234567,,example.pk,"Main Bazar, Gujar Khan",33.2571,73.3046,,Sample row - delete me,Dr. Sample Name,"MBBS, FCPS",Cataract surgeon,+92 300 1234567,Doctor's clinic,Mon-Sat 5-9 PM
+Example Eye Clinic,,,,,,,,,,Dr. Second Doctor,FCPS,Retina,,Hospital reception,

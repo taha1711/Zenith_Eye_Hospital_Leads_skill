@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a sales team's field console, dense and exact
+   IDEA a transit line map of GT Road, every clinic a stop you can call
+   PICTURE the route strip Saddar to Gujar Khan, one dot per lead, coloured by status
+   COLOUR deep green ground up top, white below, lime-white lines, coral for trouble
+   TYPE Inter Tight 700 for titles and figures, Inter for text
+   LAYOUT band: title, figures, route strip; below: filters then lead cards; phone stacks in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130f);--ink:light-dark(#0d1a16,#e8f1ec);--mute:light-dark(#53625d,#9fb1aa);--line:light-dark(#dfe6e3,#1f312a);--panel:light-dark(#f4f7f5,#0f1f19);--band:light-dark(#00463c,#022a23);--lime:#e6f5c8;--coral:#ff6f59;--acc:light-dark(#00695a,#7fd9c4)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+a{color:var(--acc)}
+button,select,input,textarea{font:inherit;color:inherit}
+.band{background:var(--band);color:#fff;padding:clamp(20px,3vw,40px) max(4vw,16px) 18px}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--lime);margin:6px 0 0;font-size:15px}
+.routelink{color:var(--lime);font-size:14px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:18px 0 6px}
+.kpi{background:rgba(255,255,255,.07);border:1px solid rgba(230,245,200,.18);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;color:#fff;min-height:64px}
+.kpi:hover,.kpi[aria-pressed=true]{background:rgba(230,245,200,.16);border-color:var(--lime)}
+.fig-n{display:block;font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1}
+.kpi small{font-size:13px;color:var(--lime)}
+.fig{position:relative;height:250px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12px Inter,sans-serif;fill:var(--lime)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--lime);padding-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:50%;display:inline-block}
+.sq{border-radius:2px}
+.side{display:grid;gap:4px;justify-items:end}
+.sync{font-size:13px;color:var(--lime);opacity:.9}
+.main{padding:18px max(4vw,16px) 60px}
+.ctl{display:grid;gap:10px;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));align-items:end;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input[type=search],select,input[type=date],textarea{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rng{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:auto}
+.rng input{accent-color:var(--acc);width:140px;height:32px}
+.tabs{display:flex;gap:4px;margin:16px 0 10px;align-items:center;flex-wrap:wrap}
+.tab{border:0;background:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600;min-height:44px}
+.tab[aria-selected=true]{background:var(--panel);color:var(--acc)}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.count{color:var(--mute);font-size:14px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;background:var(--bg);cursor:pointer;text-align:left}
+.card:hover{border-color:var(--acc)}
+.card h3{margin:0;font-size:18px;line-height:1.2}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:12px;border-radius:6px;padding:3px 8px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.pill{font-size:12px;border-radius:999px;padding:3px 10px;color:#fff;white-space:nowrap;font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none}
+.drawer{position:fixed;z-index:21;background:var(--bg);overflow:auto;display:none;right:0;top:0;bottom:0;width:min(480px,100%);border-left:1px solid var(--line);padding:18px 18px 40px}
+.open #scrim,.open #drawer{display:block}
+.iopen #iscrim,.iopen #imp{display:block}
+.tbl{overflow-x:auto;font-size:13px}.tbl table{border-collapse:collapse;width:100%}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;white-space:nowrap}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dh h2{margin:0;font-size:24px;line-height:1.15}
+.x{border:1px solid var(--line);background:var(--panel);border-radius:8px;width:44px;height:44px;cursor:pointer;flex:none;font-size:20px}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;display:grid;gap:10px}
+.sec h3{margin:0;font-size:16px}
+.phone{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.phone b{font-variant-numeric:tabular-nums;font-size:17px}
+.doc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px}
+.doc b{font-size:16px}
+.log{font-size:14px;display:grid;gap:6px;max-height:220px;overflow:auto}
+.log div{border-left:3px solid var(--acc);padding-left:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:30;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:760px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl .q{grid-column:1/-1}.rng{margin-left:0}}
+@media(max-width:600px){.side{justify-items:start}.fig{height:220px}.drawer{top:auto;height:90%;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0}.ctl{position:static}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1 id="ttl">__HEADLINE__</h1>
+    <p class="sub" id="subt"></p>
+   </div>
+   <div class="side">
+    <a class="routelink" id="routeA" href="#">Open full route in Google Maps ↗</a>
+    <span class="sync" id="sync">Loading shared notes…</span>
+   </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="fig" id="fig"><svg id="strip" role="img" aria-label="Route with each lead as a dot"></svg></div>
+  <div class="legend" id="legend"></div>
+ </div>
+</header>
+<main class="main"><div class="wrap">
+ <div class="ctl">
+  <label class="f q">Search name, doctor, area<input type="search" id="q" placeholder="e.g. Al-Shifa, cataract, Mandra"></label>
+  <label class="f">Type<select id="fType"><option value="">All types</option></select></label>
+  <label class="f">Status<select id="fStatus"><option value="">All statuses</option></select></label>
+  <label class="f">Sort<select id="sort"><option value="along">Along the route</option><option value="off">Closest to road</option><option value="docs">Most eye doctors</option><option value="name">Name A–Z</option><option value="last">Last contacted</option></select></label>
+  <div class="chips">
+   <button class="chip" id="cDocs" aria-pressed="false">Has eye doctors</button>
+   <button class="chip" id="cPhone" aria-pressed="false">Has phone</button>
+   <button class="chip" id="cVer" aria-pressed="false">Eye dept confirmed</button>
+   <button class="chip" id="cOpt" aria-pressed="true">Include optical</button>
+   <label class="rng" for="off">Max off road <input type="range" id="off" min="0.5" max="3" step="0.5" value="3"><span id="offV" class="num">3 km</span></label>
+  </div>
+ </div>
+ <div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="tF" aria-selected="true">Facilities</button>
+  <button class="tab" role="tab" id="tD" aria-selected="false">Eye doctors</button>
+  <span class="count" id="cnt"></span>
+  <div class="tools"><button class="btn" id="reset">Reset filters</button><button class="btn pri" id="impB">Import sheet</button><button class="btn" id="tplB">Template</button><button class="btn" id="csv">Export CSV</button><input type="file" id="impF" accept=".csv,.xlsx,.xls,text/csv" hidden></div>
+ </div>
+ <div class="list" id="list"></div>
+ <p class="note" id="foot"></p>
+</div></main>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-modal="true" role="dialog"></aside>
+<div class="scrim" id="iscrim" style="z-index:24"></div>
+<div class="drawer" id="imp" role="dialog" aria-modal="true" style="z-index:25"></div>
+<div class="toast" id="toast"></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const ST=[["Not contacted","#8a9691"],["Called","#7b4fd6"],["Follow-up","#e09a00"],["Interested","#1f9d55"],["Demo/Quote sent","#2f6fdf"],["Not interested","#ff6f59"]];
+const SC=Object.fromEntries(ST);
+const TYPES=["Eye hospital","Eye clinic","Hospital (eye dept)","Optical"];
+const OUTC=["Spoke – interested","Spoke – call later","No answer","Asked for catalogue","Meeting fixed","Wrong number","Not interested"];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let F=[],DOCS=[],FI={},IMP={};
+function rebuild(){const iv=Object.values(IMP).filter(x=>x&&x.f&&x.f.id&&x.f.name);iv.forEach(x=>{if(!/^https:\/\//.test(x.f.maps||''))x.f.maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.f.name);x.f.website=String(x.f.website||'').replace(/^[a-z]+:\/*/i,'');x.docs=Array.isArray(x.docs)?x.docs:[]});F=D.facilities.concat(iv.map(x=>x.f));DOCS=D.doctors.concat(iv.flatMap(x=>x.docs||[]));FI=Object.fromEntries(F.map(f=>[f.id,f]));F.forEach(f=>{f.doctor_count=DOCS.filter(d=>d.facility_id===f.id).length})}
+const KM=f=>f.along_km==null?'No location':'km '+f.along_km;const OFF=f=>f.offroute_km==null?'':f.offroute_km+' km off road';
+rebuild();
+const today=new Date().toISOString().slice(0,10);
+let crm={}, crmD={}, db=null, user=null, myId=null, names={}, mode='local';
+const S={q:'',type:'',status:'',sort:'along',docs:false,phone:false,ver:false,opt:true,off:3,view:'F',kpi:'',sel:null};
+try{const v=JSON.parse(localStorage.getItem('zen-ui')||'{}');Object.assign(S,v,{sel:null,kpi:''});}catch(e){}
+const saveUI=()=>{try{localStorage.setItem('zen-ui',JSON.stringify({type:S.type,status:S.status,sort:S.sort,docs:S.docs,phone:S.phone,ver:S.ver,opt:S.opt,off:S.off,view:S.view}))}catch(e){}};
+const loadLocal=()=>{try{const v=JSON.parse(localStorage.getItem('zen-crm')||'{}');crm=v.f||{};crmD=v.d||{};}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem('zen-crm',JSON.stringify({f:crm,d:crmD}))}catch(e){}};
+const stOf=id=>(crm[id]&&crm[id].status)||'Not contacted';
+const dstOf=id=>(crmD[id]&&crmD[id].status)||'Not contacted';
+const docsOf=fid=>DOCS.filter(d=>d.facility_id===fid);
+const isMob=p=>/^\+92 ?3/.test(p||'');
+const digits=p=>(p||'').replace(/[^\d+]/g,'').split('(')[0];
+const waLink=(p,who)=>'https://wa.me/'+digits(p).replace('+','')+'?text='+encodeURIComponent('Assalam o Alaikum'+(who?' '+who:'')+', I am calling from Zenith Surgical. We supply ophthalmic and surgical instruments and would like to share our catalogue and arrange a short visit. Is this a good time?');
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)};
+const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg||'Copied')}catch(e){toast('Copy blocked – long-press to copy')}};
+const pill=s=>`<span class="pill" style="background:${SC[s]||'#8a9691'}">${esc(s)}</span>`;
+const lastTs=id=>{const c=crm[id];return c&&c.updatedAt?c.updatedAt:''};
+
+const subt=()=>{$('subt').textContent=D.subtitle+' · '+F.length+' facilities · '+DOCS.length+' eye doctors'};
+const r=D.route;$('routeA').href=`https://www.google.com/maps/dir/?api=1&origin=${r[0].lat},${r[0].lng}&destination=${r[r.length-1].lat},${r[r.length-1].lng}&travelmode=driving`;
+$('fType').innerHTML+=TYPES.map(t=>`<option>${esc(t)}</option>`).join('');
+$('fStatus').innerHTML+=ST.map(s=>`<option>${esc(s[0])}</option>`).join('');
+$('legend').innerHTML=ST.map(s=>`<span><i class="sw" style="background:${s[1]}"></i>${esc(s[0])}</span>`).join('')+`<span><i class="sw" style="background:transparent;border:2px solid var(--lime)"></i>Eye hospital (ring)</span><span><i class="sw sq" style="background:var(--lime)"></i>General hospital</span>`;
+
+function filtered(){
+ const q=S.q.trim().toLowerCase();
+ let L=F.filter(f=>{
+  if(S.type&&f.type!==S.type)return false;
+  if(!S.opt&&f.type==='Optical')return false;
+  if(S.status&&stOf(f.id)!==S.status)return false;
+  if(S.docs&&!f.doctor_count)return false;
+  if(S.phone&&!f.phone)return false;
+  if(S.ver&&!/^(Yes|Likely)/.test(f.verified))return false;
+  if(f.offroute_km>S.off)return false;
+  if(S.kpi==='called'&&stOf(f.id)==='Not contacted')return false;
+  if(S.kpi==='int'&&stOf(f.id)!=='Interested')return false;
+  if(S.kpi==='due'){const c=crm[f.id];if(!c||!c.follow||c.follow>today)return false;}
+  if(S.kpi==='docs'&&!f.doctor_count)return false;
+  if(S.kpi==='phone'&&!f.phone)return false;
+  if(q){const hay=(f.name+' '+f.address+' '+f.near+' '+f.note+' '+f.type+' '+docsOf(f.id).map(d=>d.name+' '+d.spec).join(' ')+' '+((crm[f.id]||{}).notes||'')).toLowerCase();if(!hay.includes(q))return false;}
+  return true});
+ const k={along:(a,b)=>(a.along_km??999)-(b.along_km??999),off:(a,b)=>a.offroute_km-b.offroute_km,docs:(a,b)=>b.doctor_count-a.doctor_count||a.along_km-b.along_km,name:(a,b)=>a.name.localeCompare(b.name),last:(a,b)=>lastTs(b.id).localeCompare(lastTs(a.id))}[S.sort];
+ return L.sort(k);
+}
+function kpis(){
+ const called=F.filter(f=>stOf(f.id)!=='Not contacted').length,int=F.filter(f=>stOf(f.id)==='Interested').length,due=F.filter(f=>{const c=crm[f.id];return c&&c.follow&&c.follow<=today}).length;
+ const K=[['','Facilities',F.length],['docs','With eye doctors',F.filter(f=>f.doctor_count).length],['phone','With phone',F.filter(f=>f.phone).length],['called','Contacted',called],['int','Interested',int],['due','Follow-ups due',due]];
+ $('kpis').innerHTML=K.map(k=>`<button class="kpi" data-k="${k[0]}" aria-pressed="${S.kpi===k[0]&&k[0]!==''}"><span class="fig-n num">${k[2]}</span><small>${esc(k[1])}</small></button>`).join('');
+}
+const strip=$('strip');
+function drawStrip(){
+ const W=strip.clientWidth,H=strip.clientHeight;if(!W)return;
+ const L=18,R=18,base=H-62,km=D.route_km,x=a=>L+a/km*(W-L-R);
+ const vis=new Set(filtered().map(f=>f.id));
+ const bins={};const dot=W<520?8:10;
+ F.filter(f=>f.along_km!=null).forEach(f=>{const b=Math.round(x(f.along_km)/(dot+2));(bins[b]=bins[b]||[]).push(f)});
+ const maxS=Math.max(...Object.values(bins).map(v=>v.length));const step=Math.min(dot+2,(base-14)/maxS);
+ let s=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="var(--lime)" stroke-width="5" stroke-linecap="round"/>`;
+ const lab=D.route.filter(p=>p.label);let row=0;
+ lab.forEach((p,i)=>{const pts=D.route.indexOf(p);let a=0;for(let j=1;j<=pts;j++){const A=D.route[j-1],B=D.route[j];a+=Math.hypot((B.lng-A.lng)*93.0,(B.lat-A.lat)*111.2)}
+  const xx=x(Math.min(a,km));const KEY=D.route.filter(p=>p.key).map(p=>p.label);const short=W<520&&!KEY.includes(p.label);row=W<520?0:i%2;
+  s+=`<circle cx="${xx}" cy="${base}" r="5" fill="var(--band)" stroke="var(--lime)" stroke-width="2.5"/>`;
+  if(!short)s+=`<text x="${xx}" y="${base+20+row*17}" text-anchor="${i===0?'start':i===lab.length-1?'end':'middle'}">${esc(W<520?(p.short||p.label):p.label)}</text>`});
+ Object.entries(bins).forEach(([b,arr])=>{arr.sort((a,c)=>TYPES.indexOf(a.type)-TYPES.indexOf(c.type));arr.forEach((f,i)=>{
+  const cx=x(f.along_km),cy=base-12-i*step,c=SC[stOf(f.id)],op=vis.has(f.id)?1:.18,sel=S.sel===f.id,rr=dot/2;
+  const shape=f.type==='Hospital (eye dept)'?`<rect x="${cx-rr}" y="${cy-rr}" width="${dot}" height="${dot}" rx="2" fill="${c}"/>`:`<circle cx="${cx}" cy="${cy}" r="${f.type==='Optical'?rr-1.5:rr}" fill="${c}"/>`+(f.type==='Eye hospital'?`<circle cx="${cx}" cy="${cy}" r="${rr+2.5}" fill="none" stroke="var(--lime)" stroke-width="1.5"/>`:'');
+  s+=`<g data-id="${esc(f.id)}" opacity="${op}" style="cursor:pointer"><title>${esc(f.name)} · km ${f.along_km}</title>${shape}${sel?`<circle cx="${cx}" cy="${cy}" r="${rr+6}" fill="none" stroke="#fff" stroke-width="2"/>`:''}</g>`})});
+ s+=`<text x="${W-R}" y="16" text-anchor="end">${km} km · tap a dot</text>`;
+ strip.innerHTML=s;
+}
+const ro=new ResizeObserver(drawStrip);ro.observe(strip);
+strip.addEventListener('click',e=>{const g=e.target.closest('g[data-id]');if(g)openF(g.dataset.id)});
+
+function card(f){
+ const c=crm[f.id]||{},d=docsOf(f.id);
+ return `<button class="card" data-id="${esc(f.id)}"><div class="row" style="justify-content:space-between"><span class="tag">${esc(f.type)}</span>${pill(stOf(f.id))}</div>
+ <h3>${esc(f.name)}</h3>
+ <div class="meta"><span class="num">${KM(f)}</span><span class="num">${OFF(f)}</span>${f.near?`<span>near ${esc(f.near)}</span>`:''}${f.imported?'<span class="tag">Imported</span>':''}${f.rating?`<span class="num">★ ${f.rating} (${f.reviews||0})</span>`:''}</div>
+ <div class="meta"><span class="num">${f.phone?'Tel '+esc(f.phone):'No phone listed'}</span><span>${d.length?d.length+' eye doctor'+(d.length>1?'s':''):(f.verified==='Unverified'?'Eye dept unverified':'')}</span>${c.follow?`<span class="num">Follow-up ${esc(c.follow)}</span>`:''}</div>
+ ${d.length?`<div class="meta">${esc(d.slice(0,3).map(x=>x.name).join(', '))}${d.length>3?' +'+(d.length-3):''}</div>`:''}</button>`;
+}
+function docCard(d){
+ const f=FI[d.facility_id];
+ return `<button class="card" data-id="${esc(d.facility_id)}"><div class="row" style="justify-content:space-between"><span class="tag">${esc(f.name)}</span>${pill(dstOf(d.id))}</div>
+ <h3>${esc(d.name)}</h3><div class="meta">${d.qual?`<span>${esc(d.qual)}</span>`:''}<span>${esc(d.spec)}</span></div>
+ <div class="meta"><span class="num">${d.phone?esc(d.phone)+' · '+esc(d.ptype):'No published number'}</span>${d.timing?`<span>${esc(d.timing)}</span>`:''}<span class="num">${KM(f)}</span></div></button>`;
+}
+function render(){
+ subt();kpis();drawStrip();
+ const L=filtered();
+ if(S.view==='F'){$('list').innerHTML=L.length?L.map(card).join(''):'<p class="empty">No facilities match these filters. Try Reset filters.</p>';$('cnt').textContent=L.length+' of '+F.length+' facilities';}
+ else{const ids=new Set(L.map(f=>f.id));const q=S.q.trim().toLowerCase();const DL=DOCS.filter(d=>ids.has(d.facility_id)||(q&&(d.name+' '+d.spec).toLowerCase().includes(q))).sort((a,b)=>FI[a.facility_id].along_km-FI[b.facility_id].along_km);
+  $('list').innerHTML=DL.length?DL.map(docCard).join(''):'<p class="empty">No doctors for these filters.</p>';$('cnt').textContent=DL.length+' of '+DOCS.length+' eye doctors';}
+ $('tF').setAttribute('aria-selected',S.view==='F');$('tD').setAttribute('aria-selected',S.view==='D');
+ if(S.sel)renderDrawer();
+}
+const nameOf=id=>id&&id===myId?'you':(names[id]||'a teammate');
+function renderDrawer(){
+ const f=FI[S.sel];if(!f)return;const c=crm[f.id]||{},ds=docsOf(f.id);
+ const ph=(p,who)=>p?`<div class="phone"><b>${esc(p)}</b><a class="btn pri" href="tel:${esc(digits(p))}">Call</a>${isMob(p)?`<a class="btn" href="${esc(waLink(p,who))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn" data-copy="${esc(digits(p))}">Copy</button></div>`:'';
+ $('drawer').innerHTML=`<div class="dh"><div><span class="tag">${esc(f.type)}</span><h2>${esc(f.name)}</h2></div><button class="x" id="close" aria-label="Close">×</button></div>
+ <p class="note">${esc(f.address)}<br><span class="num">${KM(f)}${f.along_km!=null?' from '+esc(D.route[0].label)+' · '+OFF(f)+' · near '+esc(f.near):''}</span>${f.rating?` · <span class="num">★ ${f.rating} (${f.reviews||0} reviews)</span>`:''}</p>
+ ${f.note?`<p style="margin:0">${esc(f.note)}</p>`:''}
+ <div class="sec"><h3>Contact</h3>${ph(f.phone)||'<p class="note">No phone listed on Google. Visit or use a doctor number below.</p>'}${f.phone2?`<p class="note">Also: ${esc(f.phone2)}</p>`:''}
+ <div class="row"><a class="btn" href="${esc(f.maps)}" target="_blank" rel="noopener">Open in Google Maps</a><button class="btn" data-copy="${esc(f.maps)}" data-msg="Location link copied">Copy location link</button>${f.website?`<a class="btn" href="https://${esc(f.website)}" target="_blank" rel="noopener">Website</a>`:''}<button class="btn" id="cpAll">Copy details</button></div>
+ <p class="note num">Lat ${f.lat}, Lng ${f.lng} · Eye dept: ${esc(f.verified)}</p></div>
+ <div class="sec"><h3>Sales status</h3><div class="two"><label class="f">Status<select id="dSt">${ST.map(s=>`<option ${stOf(f.id)===s[0]?'selected':''}>${esc(s[0])}</option>`).join('')}</select></label><label class="f">Follow-up date<input type="date" id="dFu" value="${esc(c.follow||'')}"></label></div>
+ <label class="f">Notes<textarea id="dNo" placeholder="Who you spoke to, products of interest, OT in-charge name…">${esc(c.notes||'')}</textarea></label>
+ <div class="two"><label class="f">Call outcome<select id="dOc">${OUTC.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label><label class="f">Short note<input type="search" id="dLn" placeholder="optional"></label></div>
+ <div class="row"><button class="btn pri" id="logB">Log call</button><button class="btn" id="saveB">Save notes</button>${c.updatedAt?`<span class="note">Updated ${esc(c.updatedAt.slice(0,16).replace('T',' '))} by ${esc(nameOf(c.updatedBy))}</span>`:''}</div>
+ ${(c.log||[]).length?`<div class="log">${c.log.slice().reverse().map(l=>`<div><b>${esc(l.outcome)}</b> <span class="note num">${esc((l.t||'').slice(0,16).replace('T',' '))}</span>${l.note?'<br>'+esc(l.note):''}</div>`).join('')}</div>`:''}</div>
+ ${f.imported?`<div class="sec"><div class="row"><span class="note">Imported from a sheet${f.imported_at?' on '+esc(f.imported_at.slice(0,10)):''}</span><button class="btn" id="delImp">Remove this imported lead</button></div></div>`:''}<div class="sec"><h3>Eye doctors (${ds.length})</h3>${ds.length?ds.map(d=>`<div class="doc"><b>${esc(d.name)}</b><span class="note">${esc([d.qual,d.spec].filter(Boolean).join(' · '))}</span>${d.timing?`<span class="note">Timings: ${esc(d.timing)}</span>`:''}${d.phone?`${ph(d.phone,d.name)}<span class="note">${esc(d.ptype)}</span>`:'<span class="note">No published number – ask at reception</span>'}${d.note?`<span class="note">${esc(d.note)}</span>`:''}<div class="row"><select data-dst="${esc(d.id)}" aria-label="Doctor status" style="width:auto">${ST.map(s=>`<option ${dstOf(d.id)===s[0]?'selected':''}>${esc(s[0])}</option>`).join('')}</select>${/^https:\/\//.test(d.source)?`<a href="${esc(d.source)}" target="_blank" rel="noopener" class="note">Source ↗</a>`:`<span class="note">Source: ${esc(d.source)}</span>`}</div></div>`).join(''):'<p class="note">No eye doctor confirmed yet. Ask reception for the eye department or OT in-charge, then add the name in notes.</p>'}</div>`;
+}
+function openF(id){S.sel=id;document.body.classList.add('open');renderDrawer();drawStrip();$('close').focus()}
+function closeF(){S.sel=null;document.body.classList.remove('open');drawStrip()}
+$('scrim').onclick=closeF;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel)closeF()});
+
+const q={};
+function write(col,id,obj){
+ obj.updatedAt=new Date().toISOString();obj.updatedBy=myId||'';
+ (col==='crm'?crm:crmD)[id]=obj;saveLocal();render();
+ if(!db)return;
+ q[col+id]=(q[col+id]||Promise.resolve()).then(()=>db.collection(col).doc(id).set(obj)).then(()=>{$('sync').textContent='Saved for your team ✓'}).catch(e=>{
+  $('sync').textContent=e&&e.code==='invalid_argument'?'View only – changes stay on this device':'Could not save to team – kept on this device';});
+}
+const cur=id=>JSON.parse(JSON.stringify(crm[id]||{}));
+$('drawer').addEventListener('change',e=>{
+ const id=S.sel;if(!id)return;
+ if(e.target.id==='dSt'){const o=cur(id);o.status=e.target.value;write('crm',id,o);toast('Status saved')}
+ if(e.target.id==='dFu'){const o=cur(id);o.follow=e.target.value;if(o.follow&&(!o.status||o.status==='Not contacted'))o.status='Follow-up';write('crm',id,o);toast('Follow-up saved')}
+ if(e.target.dataset.dst){const did=e.target.dataset.dst;const o=JSON.parse(JSON.stringify(crmD[did]||{}));o.status=e.target.value;write('crm_doctors',did,o);toast('Doctor status saved')}
+});
+$('drawer').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const id=S.sel,f=FI[id];
+ if(b.id==='close')closeF();
+ if(b.id==='delImp'){removeImp(id);return}
+ if(b.dataset.copy)copy(b.dataset.copy,b.dataset.msg);
+ if(b.id==='saveB'){const o=cur(id);o.notes=$('dNo').value.slice(0,4000);write('crm',id,o);toast('Notes saved')}
+ if(b.id==='logB'){const o=cur(id);o.notes=$('dNo').value.slice(0,4000);o.log=(o.log||[]).slice(-49);o.log.push({t:new Date().toISOString(),outcome:$('dOc').value,note:$('dLn').value.slice(0,300),by:myId||''});
+  const oc=$('dOc').value;o.status=/interested/.test(oc)&&!/Not/.test(oc)?'Interested':oc==='Not interested'?'Not interested':/later|catalogue|Meeting/.test(oc)?'Follow-up':(o.status&&o.status!=='Not contacted'?o.status:'Called');write('crm',id,o);toast('Call logged')}
+ if(b.id==='cpAll'){const ds=docsOf(id);copy([f.name,f.type,f.address,'Phone: '+(f.phone||'-'),'Map: '+f.maps,ds.length?'Eye doctors: '+ds.map(d=>d.name+(d.phone?' ('+d.phone+')':'')).join('; '):''].filter(Boolean).join('\n'),'Details copied')}
+});
+$('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openF(c.dataset.id)});
+$('kpis').addEventListener('click',e=>{const b=e.target.closest('.kpi');if(!b)return;S.kpi=S.kpi===b.dataset.k?'':b.dataset.k;render()});
+const bind=(id,k,ev='change',fn=v=>v)=>$(id).addEventListener(ev,e=>{S[k]=fn(e.target.value);saveUI();render()});
+bind('q','q','input');bind('fType','type');bind('fStatus','status');bind('sort','sort');
+$('off').addEventListener('input',e=>{S.off=+e.target.value;$('offV').textContent=S.off+' km';saveUI();render()});
+[['cDocs','docs'],['cPhone','phone'],['cVer','ver'],['cOpt','opt']].forEach(([id,k])=>$(id).addEventListener('click',()=>{S[k]=!S[k];saveUI();syncCtl();render()}));
+$('tF').onclick=()=>{S.view='F';saveUI();render()};$('tD').onclick=()=>{S.view='D';saveUI();render()};
+$('reset').onclick=()=>{Object.assign(S,{q:'',type:'',status:'',sort:'along',docs:false,phone:false,ver:false,opt:true,off:3,kpi:''});saveUI();syncCtl();render()};
+function syncCtl(){$('q').value=S.q;$('fType').value=S.type;$('fStatus').value=S.status;$('sort').value=S.sort;$('off').value=S.off;$('offV').textContent=S.off+' km';
+ [['cDocs','docs'],['cPhone','phone'],['cVer','ver'],['cOpt','opt']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',S[k]))}
+const csvCell=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+$('csv').onclick=async()=>{
+ const L=filtered();const ids=new Set(L.map(f=>f.id));
+ const rows=[['Name','Type','Phone','Phone 2','Website','Address','Latitude','Longitude','Map link','Km from '+D.route[0].label,'Km off road','Near','Eye doctors','Eye dept verified','Status','Follow-up','Notes']].concat(L.map(f=>{const c=crm[f.id]||{};return[f.name,f.type,f.phone,f.phone2,f.website,f.address,f.lat,f.lng,f.maps,f.along_km,f.offroute_km,f.near,docsOf(f.id).map(d=>d.name).join('; '),f.verified,stOf(f.id),c.follow||'',c.notes||'']}));
+ rows.push([]);rows.push(['Doctor','Qualifications','Specialty','Facility','Number','Number type','Timings','Source','Status']);
+ DOCS.filter(d=>ids.has(d.facility_id)).forEach(d=>rows.push([d.name,d.qual,d.spec,FI[d.facility_id].name,d.phone,d.ptype,d.timing,d.source,dstOf(d.id)]));
+ const csv='﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\n');
+ saveFile('zenith-eye-leads.csv',csv)
+};
+async function saveFile(name,text){
+ try{if(window.claude){const dl=await claude.use('downloads');if(dl){await dl.save({filename:name,data:text});toast('File ready');return}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloaded');return}}catch(e){}
+ copy(text,'Download not available here – copied instead');
+}
+const loadImpLocal=()=>{try{IMP=JSON.parse(localStorage.getItem('zen-imp')||'{}')}catch(e){IMP={}}};
+const saveImpLocal=()=>{try{localStorage.setItem('zen-imp',JSON.stringify(IMP))}catch(e){}};
+const TPL=['Name','Type','Phone','Phone 2','Website','Address','Latitude','Longitude','Map link','Notes','Doctor name','Doctor qualification','Doctor specialty','Doctor phone','Doctor number type','Doctor timings'];
+$('tplB').onclick=()=>saveFile('zenith-leads-template.csv','﻿'+[TPL,['Example Eye Clinic','Eye clinic','+92 51 1234567','','example.pk','Main Bazar, Gujar Khan','33.2571','73.3046','','Sample row – delete me','Dr. Sample Name','MBBS, FCPS','Cataract surgeon','+92 300 1234567',"Doctor's clinic",'Mon-Sat 5-9 PM'],['Example Eye Clinic','','','','','','','','','','Dr. Second Doctor','FCPS','Retina','','Hospital reception','']].map(r=>r.map(csvCell).join(',')).join('\n'));
+const RAD=Math.PI/180,LAT0=33.42*RAD,XY=(a,b)=>[b*RAD*Math.cos(LAT0)*6371,a*RAD*6371];
+function project(lat,lng){const P=D.route.map(p=>XY(p.lat,p.lng)),q=XY(lat,lng);let best=[1e9,0,0];
+ for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,u=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L)),d=Math.hypot(q[0]-a[0]-u*dx,q[1]-a[1]-u*dy);if(d<best[0])best=[d,D.route[i].km+u*(D.route[i+1].km-D.route[i].km),i]}
+ const lab=D.route.filter(p=>p.label);const near=lab.reduce((m,p)=>Math.abs(p.km-best[1])<Math.abs(m.km-best[1])?p:m,lab[0]);
+ return{off:+best[0].toFixed(1),along:+best[1].toFixed(1),near:near.label}}
+function parseCSV(txt){const rows=[];let row=[],c='',q=false;txt=txt.replace(/^﻿/,'');
+ for(let i=0;i<txt.length;i++){const ch=txt[i];if(q){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===','){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(c);rows.push(row);row=[];c=''}else c+=ch}
+ if(c!==''||row.length){row.push(c);rows.push(row)}return rows.filter(r=>r.some(v=>String(v).trim()))}
+function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>no(new Error('Excel reader could not load – save the sheet as CSV and try again.'));document.head.appendChild(s)})}
+const KEYS=[['dptype',/number type/],['dphone',/doctor.*(phone|number|contact|mobile)/],['dqual',/qualif|degree/],['dspec',/special/],['dtime',/timing|hours/],['dname',/doctor|^dr\.?( name)?$/],['phone2',/phone ?2|whatsapp|alternate/],['lat',/^lat/],['lng',/^(lng|lon)/],['maps',/map/],['website',/web|site|url/],['name',/^(name|facility|hospital|clinic|business)( name)?$/],['type',/^type|category/],['phone',/phone|contact|tel|mobile|number/],['address',/address|location|area/],['note',/^notes?$|remark/]];
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'lead';
+const guessType=n=>/optic|optical|chashm/i.test(n)&&!/clinic|hospital/i.test(n)?'Optical':/eye|ophthal|vision|lasik/i.test(n)?(/hospital|institute|trust/i.test(n)?'Eye hospital':'Eye clinic'):'Hospital (eye dept)';
+let PEND=null;
+function buildImport(rows){
+ const head=rows[0].map(h=>String(h).trim().toLowerCase());const col={};
+ head.forEach((h,i)=>{for(const[k,re]of KEYS){if(col[k]==null&&re.test(h)){col[k]=i;break}}});
+ if(col.name==null)throw new Error('No "Name" column found. Use the Template button for the right headings.');
+ const g=(r,k)=>col[k]==null?'':String(r[col[k]]??'').trim();
+ const out={},existing=new Set(D.facilities.map(f=>f.name.toLowerCase()));let skipped=0,lastKey=null;
+ rows.slice(1).forEach(r=>{let name=g(r,'name');
+  if(!name&&lastKey&&g(r,'dname'))name=out[lastKey].f.name;
+  if(!name)return;
+  if(existing.has(name.toLowerCase())){skipped++;return}
+  const lat=parseFloat(g(r,'lat')),lng=parseFloat(g(r,'lng')),has=isFinite(lat)&&isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
+  let key=slug(name)+(has?'-'+lat.toFixed(3)+'-'+lng.toFixed(3):'');
+  if(!has){const prev=Object.keys(out).find(k=>out[k].f.name.toLowerCase()===name.toLowerCase());if(prev)key=prev}
+  const id='imp-'+key;
+  if(!out[key]){const p=has?project(lat,lng):null;const mp=g(r,'maps');const tp=TYPES.find(t=>t.toLowerCase()===g(r,'type').toLowerCase())||guessType(name);
+   out[key]={f:{id,name,type:tp,phone:g(r,'phone'),phone2:g(r,'phone2'),website:g(r,'website').replace(/^https?:\/\//,'').replace(/\/$/,''),address:g(r,'address'),lat:has?lat:null,lng:has?lng:null,
+    maps:/^https:\/\//.test(mp)?mp:has?`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' '+g(r,'address')),
+    along_km:p?p.along:null,offroute_km:p?p.off:null,near:p?p.near:'',rating:null,reviews:null,hours:'',note:g(r,'note'),verified:tp==='Hospital (eye dept)'?'Unverified':'Yes',imported:true,imported_at:new Date().toISOString(),doctor_count:0},docs:[]}}
+  lastKey=key;
+  const dn=g(r,'dname');if(dn){const o=out[key];o.docs.push({id:id+'-d'+(o.docs.length+1),facility_id:id,name:dn,qual:g(r,'dqual'),spec:g(r,'dspec'),phone:g(r,'dphone'),ptype:g(r,'dptype')||(g(r,'dphone')?'Imported':''),timing:g(r,'dtime'),source:'Imported sheet',note:''})}
+ });
+ return{items:out,skipped,cols:Object.keys(col)};
+}
+function showImp(html){$('imp').innerHTML=html;document.body.classList.add('iopen')}
+function closeImp(){document.body.classList.remove('iopen');PEND=null}
+$('iscrim').onclick=closeImp;
+$('impB').onclick=()=>$('impF').click();
+$('impF').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{let rows;if(/\.xlsx?$/i.test(file.name)){const X=await loadXLSX();const wb=X.read(await file.arrayBuffer(),{type:'array'});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})}else rows=parseCSV(await file.text());
+  if(rows.length<2)throw new Error('The sheet looks empty.');
+  PEND=buildImport(rows);const it=Object.values(PEND.items);const nd=it.reduce((s,x)=>s+x.docs.length,0),nl=it.filter(x=>x.f.lat==null).length,far=it.filter(x=>x.f.offroute_km>3).length;
+  showImp(`<div class="dh"><div><span class="tag">Import preview</span><h2>${it.length} leads, ${nd} doctors</h2></div><button class="x" data-ic aria-label="Close">×</button></div>
+  <p class="note">From ${esc(file.name)}. Columns matched: ${esc(PEND.cols.join(', '))}.${PEND.skipped?` ${PEND.skipped} row(s) skipped – that name is already in the console.`:''}${nl?` ${nl} have no lat/long: they show as "No location" and stay off the route strip.`:''}${far?` ${far} are more than 3 km off the road: raise the "Max off road" slider to see them.`:''}</p>
+  <div class="tbl"><table><tr><th>Name</th><th>Type</th><th>Phone</th><th>Km</th><th>Doctors</th></tr>${it.slice(0,40).map(x=>`<tr><td>${esc(x.f.name)}</td><td>${esc(x.f.type)}</td><td class="num">${esc(x.f.phone)}</td><td class="num">${x.f.along_km??'–'}</td><td>${x.docs.length}</td></tr>`).join('')}</table></div>
+  ${it.length>40?`<p class="note">…and ${it.length-40} more</p>`:''}
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="impGo"${it.length?'':' disabled'}>Add ${it.length} leads</button><button class="btn" data-ic>Cancel</button></div>`);
+ }catch(err){showImp(`<div class="dh"><h2>Could not read that file</h2><button class="x" data-ic aria-label="Close">×</button></div><p>${esc(err.message||err)}</p><p class="note">Tip: save the sheet as CSV, or use the Template button and paste your data under its headings.</p>`)}
+});
+$('imp').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-ic'))return closeImp();
+ if(b.id==='impGo'&&PEND){const it=Object.entries(PEND.items);b.disabled=true;
+  it.forEach(([k,v])=>{IMP[k]=v});saveImpLocal();rebuild();render();closeImp();toast(it.length+' leads added');
+  if(db){for(const[k,v]of it){try{await db.collection('imported').doc(k).set(v)}catch(err){$('sync').textContent=err&&err.code==='quota_exceeded'?'Team storage full – imported leads kept on this device':'Imported leads saved on this device only';break}}}}
+});
+async function removeImp(id){const k=Object.keys(IMP).find(k=>IMP[k].f&&IMP[k].f.id===id);if(!k)return;delete IMP[k];saveImpLocal();closeF();rebuild();render();toast('Imported lead removed');if(db){try{await db.collection('imported').doc(k).delete()}catch(e){}}}
+loadImpLocal();rebuild();
+loadLocal();syncCtl();render();
+
+(async()=>{
+ const timer=setTimeout(()=>{if(mode!=='db')$('sync').textContent='Shared notes not reachable yet – saving on this device'},10000);
+ try{
+  user=window.claude?await claude.use('user'):null;myId=user?await user.id():null;
+  db=window.claude?await claude.use('db'):null;
+  if(!db){clearTimeout(timer);$('sync').textContent='Saved on this device only';return}
+  const sub=(col,setter)=>db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});setter(o);if(!s.metadata.fromCache){clearTimeout(timer);mode='db';$('sync').textContent='Synced with your team ✓'}resolveNames();render()},e=>{clearTimeout(timer);$('sync').textContent='Team sync off – saving on this device'});
+  sub('crm',o=>{crm=Object.assign({},crm,o)});sub('imported',o=>{IMP=Object.assign({},IMP,JSON.parse(JSON.stringify(o)));rebuild();saveImpLocal()});sub('crm_doctors',o=>{crmD=Object.assign({},crmD,o)});
+ }catch(e){clearTimeout(timer);$('sync').textContent='Saved on this device only'}
+})();
+async function resolveNames(){
+ if(!user||!user.profiles)return;const ids=[...new Set(Object.values(crm).map(c=>c.updatedBy).filter(Boolean))].filter(i=>!(i in names));if(!ids.length)return;
+ try{const ps=await user.profiles(ids);ids.forEach(i=>{names[i]=(ps[i]&&ps[i].name)||'a teammate'});if(S.sel)renderDrawer()}catch(e){}
+}
+}
+</script>
+</body>
+</html>
